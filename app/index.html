@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetKeluarga — Anggaran Rumah Tangga Keluarga Santoso</title>
+<meta name="description" content="DompetKeluarga: dasbor anggaran rumah tangga, pencatatan transaksi, anggaran per kategori, tujuan tabungan, dan laporan bulanan. Semua data tersimpan di perangkat Anda.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/dashboard" aria-label="DompetKeluarga — ke dasbor">
+      <span class="brand-mark" aria-hidden="true">◉</span>
+      <span class="brand-name">DompetKeluarga</span>
+      <span class="brand-sub">Keluarga Santoso · Jakarta</span>
+    </a>
+    <nav class="mainnav" aria-label="Navigasi utama">
+      <a href="#/dashboard" data-route="dashboard">Dasbor</a>
+      <a href="#/transaksi" data-route="transaksi">Transaksi</a>
+      <a href="#/anggaran" data-route="anggaran">Anggaran</a>
+      <a href="#/tabungan" data-route="tabungan">Tabungan</a>
+      <a href="#/laporan" data-route="laporan">Laporan</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="monthline">Bulan berjalan: <strong>November 2026</strong> · Semua angka dalam rupiah (Rp) · Data contoh tersimpan di perangkat Anda dan bisa diubah.</p>
+
+  <section id="view-dashboard" class="view" aria-label="Dasbor">
+    <h1>Dasbor November 2026</h1>
+    <p class="lede">Ringkasan keuangan Keluarga Santoso bulan ini: pemasukan, pengeluaran, sisa uang, dan seberapa besar yang berhasil ditabung.</p>
+    <div class="cards" id="summary-cards"></div>
+    <div class="grid-2">
+      <article class="panel">
+        <h2>Belanja per kategori</h2>
+        <p class="panel-note">Bagian terbesar dari pengeluaran bulan ini.</p>
+        <canvas id="chart-donut" width="520" height="300" role="img" aria-label="Diagram lingkaran belanja per kategori"></canvas>
+        <ul class="legend" id="donut-legend"></ul>
+      </article>
+      <article class="panel">
+        <h2>Enam bulan terakhir</h2>
+        <p class="panel-note">Pemasukan dibanding pengeluaran, Juni sampai November 2026.</p>
+        <canvas id="chart-months" width="520" height="300" role="img" aria-label="Diagram batang pemasukan dan pengeluaran enam bulan terakhir"></canvas>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="panel">
+        <h2>Transaksi terbaru</h2>
+        <p class="panel-note">Lima transaksi terakhir bulan ini.</p>
+        <ul class="recent" id="recent-list"></ul>
+        <p><a class="btn btn-ghost" href="#/transaksi">Lihat semua transaksi →</a></p>
+      </article>
+      <article class="panel">
+        <h2>Tagihan jatuh tempo</h2>
+        <p class="panel-note">Yang harus dibayar sebelum akhir November.</p>
+        <ul class="bills" id="bills-list"></ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="view-transaksi" class="view" aria-label="Transaksi" hidden>
+    <h1>Transaksi</h1>
+    <p class="lede">Semua pemasukan dan pengeluaran Keluarga Santoso. Tambah, ubah, atau hapus transaksi — angka di seluruh situs ikut berubah.</p>
+    <article class="panel">
+      <h2 id="form-title">Tambah transaksi</h2>
+      <form id="tx-form">
+        <div class="form-grid">
+          <label>Tanggal
+            <input type="date" id="tx-date" required>
+          </label>
+          <label>Keterangan
+            <input type="text" id="tx-desc" placeholder="cth. Belanja sayur di pasar" maxlength="80" required>
+          </label>
+          <label>Kategori
+            <select id="tx-category"></select>
+          </label>
+          <label>Jenis
+            <select id="tx-kind">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </label>
+          <label>Jumlah (Rp)
+            <input type="number" id="tx-amount" min="1000" step="500" placeholder="50000" required>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="tx-submit">Simpan transaksi</button>
+          <button type="button" class="btn btn-ghost" id="tx-cancel" hidden>Batal ubah</button>
+        </div>
+      </form>
+    </article>
+    <article class="panel">
+      <h2>Daftar transaksi November 2026</h2>
+      <div class="filters">
+        <label>Kategori
+          <select id="filter-category"></select>
+        </label>
+        <label>Jenis
+          <select id="filter-kind">
+            <option value="all">Semua</option>
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+          </select>
+        </label>
+        <label>Cari keterangan
+          <input type="search" id="filter-search" placeholder="cth. listrik">
+        </label>
+      </div>
+      <p class="totals" id="tx-totals"></p>
+      <div class="table-scroll">
+        <table class="tx-table">
+          <thead>
+            <tr><th scope="col">Tanggal</th><th scope="col">Keterangan</th><th scope="col">Kategori</th><th scope="col">Jenis</th><th scope="col" class="num">Jumlah</th><th scope="col">Aksi</th></tr>
+          </thead>
+          <tbody id="tx-rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="tx-empty" hidden>Tidak ada transaksi yang cocok dengan filter ini.</p>
+    </article>
+  </section>
+
+  <section id="view-anggaran" class="view" aria-label="Anggaran" hidden>
+    <h1>Anggaran per kategori</h1>
+    <p class="lede">Batas belanja bulanan yang disepakati keluarga, dibandingkan dengan yang sudah terpakai di November 2026. Ubah anggarannya kapan saja.</p>
+    <div class="cards" id="budget-summary"></div>
+    <div class="budget-list" id="budget-list"></div>
+  </section>
+
+  <section id="view-tabungan" class="view" aria-label="Tabungan" hidden>
+    <h1>Tujuan tabungan</h1>
+    <p class="lede">Uang yang disisihkan untuk rencana keluarga. Tambah dana ke tujuan yang ada, atau buat tujuan baru.</p>
+    <div class="cards" id="goals-summary"></div>
+    <div class="goals-list" id="goals-list"></div>
+    <article class="panel">
+      <h2>Buat tujuan tabungan baru</h2>
+      <form id="goal-form">
+        <div class="form-grid">
+          <label>Nama tujuan
+            <input type="text" id="goal-name" placeholder="cth. Dana pendidikan anak" maxlength="60" required>
+          </label>
+          <label>Target (Rp)
+            <input type="number" id="goal-target" min="100000" step="50000" placeholder="10000000" required>
+          </label>
+          <label>Sudah terkumpul (Rp)
+            <input type="number" id="goal-saved" min="0" step="50000" value="0" required>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Simpan tujuan baru</button>
+        </div>
+      </form>
+    </article>
+  </section>
+
+  <section id="view-laporan" class="view" aria-label="Laporan" hidden>
+    <h1>Laporan bulanan</h1>
+    <p class="lede">Perbandingan pemasukan dan pengeluaran enam bulan terakhir, plus rincian kategori bulan ini.</p>
+    <article class="panel">
+      <h2>Perbandingan bulanan</h2>
+      <label class="inline-label">Tampilkan
+        <select id="report-range">
+          <option value="3">3 bulan terakhir</option>
+          <option value="6" selected>6 bulan terakhir</option>
+        </select>
+      </label>
+      <div class="table-scroll">
+        <table class="report-table">
+          <thead>
+            <tr><th scope="col">Bulan</th><th scope="col" class="num">Pemasukan</th><th scope="col" class="num">Pengeluaran</th><th scope="col" class="num">Selisih</th><th scope="col" class="num">Tingkat tabungan</th></tr>
+          </thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+      </div>
+    </article>
+    <article class="panel">
+      <h2>Rincian kategori — November 2026</h2>
+      <p class="panel-note">Pengeluaran per kategori, diurutkan dari yang terbesar.</p>
+      <canvas id="chart-categories" width="720" height="320" role="img" aria-label="Diagram batang pengeluaran per kategori"></canvas>
+    </article>
+    <article class="panel">
+      <h2>Yang bisa dipetik bulan ini</h2>
+      <ul class="insights" id="insights-list"></ul>
+    </article>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p><strong>DompetKeluarga</strong> — situs anggaran rumah tangga untuk Keluarga Santoso. Data contoh bulan November 2026 tersimpan di perangkat Anda (localStorage) dan tidak pernah dikirim ke mana pun.</p>
+    <p><button type="button" class="btn btn-ghost" id="reset-data">Kembalikan data contoh</button></p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="format.js"></script>
+<script src="charts.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
